@@ -1,0 +1,34 @@
+recoil_strength = 5
+OutputLogMessage("Recoil Script Loaded\n")
+EnablePrimaryMouseButtonEvents(true)
+
+function OnEvent(event, arg)
+    if event == "MOUSE_BUTTON_PRESSED" and IsKeyLockOn("scrolllock") then -- AJUSTE DE INTENSIDADE (scrolllock ON)
+        if arg == 5 then -- Aumentar a intensidade (Mouse Button 4)
+            recoil_strength = recoil_strength + 1
+            if recoil_strength > 50 then 
+                recoil_strength = 50 
+            end
+            OutputLogMessage("Recoil: %d\n", recoil_strength)
+        elseif arg == 4 then -- Diminuir a intensidade (Mouse Button 5)
+            recoil_strength = recoil_strength - 1
+            if recoil_strength < 1 then 
+                recoil_strength = 1 
+            end
+            OutputLogMessage("Recoil: %d\n", recoil_strength)
+        end
+    end
+    if event == "MOUSE_BUTTON_PRESSED" and (arg == 1 or arg == 3) then -- CONTROLE DE RECUO (CapsLock ON)
+        if IsKeyLockOn("capslock") then -- Verifica se o CapsLock está ligado
+            if IsMouseButtonPressed(1) and IsMouseButtonPressed(3) then -- Só inicia o movimento os botões (Esquerdo e Direito) estiverem pressionados
+                while IsMouseButtonPressed(1) and IsMouseButtonPressed(3) do -- Loop contínuo enquanto os dois botões continuarem pressionados
+                    MoveMouseRelative(0, recoil_strength) -- Puxa o mouse suavemente para baixo
+                    Sleep(10) -- Estabilidade e movimento suave (obrigatório)
+                    if not IsKeyLockOn("capslock") then -- Interrompe o macro imediatamente se o CapsLock for desligado
+                        break
+                    end
+                end
+            end
+        end
+    end
+end
